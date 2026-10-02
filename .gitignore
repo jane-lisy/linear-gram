@@ -4,6 +4,7 @@ envs/
 zzz/
 token_info/
 sent_reps/
+hf_cache/
 src/__pycache__/
 src.egg-info/
 *.npy
