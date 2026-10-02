@@ -1,0 +1,18 @@
+level,label
+irregular_forms,Irregular forms
+determiner_noun_agreement,Det-N agree
+subject_verb_agreement,S-V agree
+anaphor_agreement,Anaphor agree
+argument_structure,Arg structure
+adverb_adj_restriction,Adv-Adj restriction
+s-selection,S-Selection
+control_raising,Control raising
+npi_licensing,NPI licensing
+center_embedding,Center embedding
+island_effects,Island effects
+filler_gap_dependency,Filler-gap dependency
+word_order,Word order
+verb_count,Verb count
+ellipsis,Ellipsis
+binding,Binding
+quantifiers,Quantifiers

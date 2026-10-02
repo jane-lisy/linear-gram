@@ -1,0 +1,17 @@
+.vscode/
+.tmp/
+envs/
+zzz/
+token_info/
+sent_reps/
+src/__pycache__/
+src.egg-info/
+*.npy
+*.pdf
+.DS_Store
+*.o*
+
+stim/*.csv
+stimx/*.csv
+
+manual/hf.token
