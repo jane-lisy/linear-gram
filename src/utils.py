@@ -41,8 +41,6 @@ class Config:
         self.token = token
         # model name and info
         self.model_name, self.model_data = model_info(lang="en", id=self.scc_id)
-        self.cache_dir = self.model_data["location"]
-
 
 def get_datasets(subset="en"):
     if subset == "en":
@@ -128,7 +126,6 @@ def model_dictionary(lang="en"):
             "log10params": row["log10params"],
             "layers": row["layers"],
             "hidden_size": row["hidden_size"],
-            "location": row["location"],
         }
     return model_dict
 

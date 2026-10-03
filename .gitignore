@@ -9,6 +9,7 @@ src/__pycache__/
 src.egg-info/
 *.npy
 *.pdf
+*.sh
 .DS_Store
 *.o*
 

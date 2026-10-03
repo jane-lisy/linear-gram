@@ -14,7 +14,7 @@ parser.add_argument("-b", "--batch_size", type=int, default=25)
 parser.add_argument("-s", "--scc_id", type=int, default=None)
 
 args = parser.parse_args()
-c = Config(scc_id=args.scc_id, lang="en")
+c = Config(scc_id=args.scc_id, local=(args.scc_id is not None), lang="en")
 
 # model and dataset names
 model_name = c.model_name

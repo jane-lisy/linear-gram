@@ -12,12 +12,12 @@ from src.mm import MMProbe, score_probes_batch
 
 # parse arguments, config
 parser = argparse.ArgumentParser()
-parser.add_argument("-s", "--scc_id", type=int, default=None)
 parser.add_argument(
     "-r", "--runs", type=int, default=5, help="number of runs, per test/null cond"
 )
+parser.add_argument("-s", "--scc_id", type=int, default=None)
 args = parser.parse_args()
-c = Config()
+c = Config(scc_id=args.scc_id)
 
 # get all datasets
 dataset_names = glob("stim/*.csv")
@@ -67,17 +67,19 @@ for f, fit_dataset_name in enumerate(dataset_names):
     n_samples = min(1600, int(len(reps[fit_dataset_name]["Y"]) * 0.8))
     for r in range(args.runs):
         # fit/eval split
-        X_fit, X_eval, Y_fit, Y_eval = train_test_split(
-            reps[fit_dataset_name]["X"],
-            reps[fit_dataset_name]["Y"],
-            train_size=n_samples,
-            stratify=reps[fit_dataset_name]["Y"],
+        fit_id, eval_id = train_test_split(
+            np.arange(len(reps[fit_dataset_name]["Y"])),
+            train_size=n_samples
         )
+        X_fit = reps[fit_dataset_name]["X"][fit_id, :]
+        Y_fit = reps[fit_dataset_name]["Y"][fit_id]
+        X_eval = reps[fit_dataset_name]["X"][eval_id, :]
+        Y_eval = reps[fit_dataset_name]["Y"][eval_id]
         # fit probe
         mm_test = MMProbe(device=c.device)
         mm_test.fit(X_fit, Y_fit)
         mm_null = MMProbe(device=c.device)
-        Y_fit = np.random.permutation(Y_fit)
+        Y_fit = Y_fit[torch.randperm(len(Y_fit))]  # shuffle labels for null
         mm_null.fit(X_fit, Y_fit)
         # log probe
         probes["test"].append(mm_test)
