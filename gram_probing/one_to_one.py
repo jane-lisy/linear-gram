@@ -2,11 +2,11 @@ import os
 import argparse
 import torch
 import numpy as np
-import pandas as pd
 import xarray as xr
+import pandas as pd
 from glob import glob
-from sklearn.model_selection import train_test_split
 from scipy.stats import ttest_ind
+from src.sampling import generic_sample
 from src.utils import Config
 from src.mm import MMProbe, score_probes_batch
 
@@ -24,7 +24,7 @@ dataset_names = glob("stim/*.csv")
 dataset_names = [d.split("/")[-1].split(".")[0] for d in dataset_names]
 
 
-# load all datasets
+# load datasets
 def load_XY(dataset_name):
     X = np.load(f"sent_reps/{c.model_name}/{dataset_name}.npy")[:, 0, :]
     X = torch.Tensor(X).to(c.device)
@@ -67,14 +67,11 @@ for f, fit_dataset_name in enumerate(dataset_names):
     n_samples = min(1600, int(len(reps[fit_dataset_name]["Y"]) * 0.8))
     for r in range(args.runs):
         # fit/eval split
-        fit_id, eval_id = train_test_split(
-            np.arange(len(reps[fit_dataset_name]["Y"])),
-            train_size=n_samples
+        X_fit, X_eval, Y_fit, Y_eval = generic_sample(
+            reps[fit_dataset_name]["X"],
+            reps[fit_dataset_name]["Y"],
+            num_samples=n_samples,
         )
-        X_fit = reps[fit_dataset_name]["X"][fit_id, :]
-        Y_fit = reps[fit_dataset_name]["Y"][fit_id]
-        X_eval = reps[fit_dataset_name]["X"][eval_id, :]
-        Y_eval = reps[fit_dataset_name]["Y"][eval_id]
         # fit probe
         mm_test = MMProbe(device=c.device)
         mm_test.fit(X_fit, Y_fit)
@@ -96,7 +93,11 @@ for f, fit_dataset_name in enumerate(dataset_names):
     global_results["accuracy"][f, :] = local_results["test"].mean(axis=1)
     global_results["sd"][f, :] = local_results["test"].std(axis=1)
     global_results["pval"][f, :] = ttest_ind(
-        local_results["test"], local_results["null"], axis=1
+        local_results["test"],
+        local_results["null"],
+        axis=1,
+        equal_var=False,
+        alternative="greater",
     ).pvalue
     global_results["null_diff"][f, :] = local_results["test"].mean(
         axis=1

@@ -10,7 +10,10 @@ dataset_info = pd.concat([blimp_info, scamp_info], axis=0).reset_index(drop=True
 
 
 def generic_sample(X, Y, num_samples=1600, baseline=False, return_test=True):
-    X_train, X_test, Y_train, Y_test = train_test_split(X, Y, train_size=num_samples)
+    train_id, test_id = train_test_split(np.arange(len(Y)), train_size=num_samples)
+    # doing this bc torch tensors on cuda are not supported by train_test_split
+    X_train, X_test = X[train_id], X[test_id]
+    Y_train, Y_test = Y[train_id], Y[test_id]
     if baseline:
         Y_train = torch.randperm(Y_train.size(0))
     if return_test:
@@ -41,10 +44,13 @@ def leave_out_simple(
         banned_datasets = [banned_datasets]
     sample_dataset_names = [d for d in dataset_pool if d not in banned_datasets]
     # sample num_samples from sample_dataset_names and tally counts per dataset
-    sample_pool = torch.cat([torch.tensor([i] * len(reps[d]["Y"])) for i, d in enumerate(sample_dataset_names)])
-    dataset_id_sampled = np.random.choice(
-        sample_pool, size=num_samples, replace=False
+    sample_pool = torch.cat(
+        [
+            torch.tensor([i] * len(reps[d]["Y"]))
+            for i, d in enumerate(sample_dataset_names)
+        ]
     )
+    dataset_id_sampled = np.random.choice(sample_pool, size=num_samples, replace=False)
     dataset_names_sampled = {
         d: list(dataset_id_sampled).count(i) for i, d in enumerate(sample_dataset_names)
     }

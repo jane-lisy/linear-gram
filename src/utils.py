@@ -1,4 +1,5 @@
 import os
+import torch
 import pandas as pd
 import numpy as np
 from glob import glob
@@ -41,6 +42,7 @@ class Config:
         self.token = token
         # model name and info
         self.model_name, self.model_data = model_info(lang="en", id=self.scc_id)
+
 
 def get_datasets(subset="en"):
     if subset == "en":
