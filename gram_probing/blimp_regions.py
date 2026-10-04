@@ -4,6 +4,7 @@ import torch
 import numpy as np
 import pandas as pd
 import xarray as xr
+from tqdm import tqdm
 from itertools import product
 from scipy.stats import ttest_ind
 from src.sampling import generic_sample
@@ -29,11 +30,11 @@ def load_XY(dataset_name):
     X = dict()
     sent_dat = pd.read_csv(f"token_info/{c.model_name}/{dataset_name}.csv")
     X_reps = np.load(f"sent_reps/{c.model_name}/{dataset_name}.npy")
-    for region in range(2):
+    for region in range(3):
         X[region] = torch.Tensor(X_reps[:, region, :]).to(c.device)
         # zero-center reps
         X[region] = center_reps(X[region], sent_dat, position=region)
-    Y = sent_dat.gram.tolist()
+    Y = pd.read_csv(f"stim/{dataset_name}.csv").gram.tolist()
     Y = torch.Tensor([1 if t == "good" else 0 for t in Y]).to(c.device)
     return X, Y
 
@@ -52,7 +53,7 @@ global_results = {
     "null_diff": np.zeros((len(dataset_names), len(dataset_names), 3)),
 }
 
-for (f, fit_dataset_name), region in product(enumerate(dataset_names), range(2)):
+for (f, fit_dataset_name), region in tqdm(product(enumerate(dataset_names), range(3))):
     # containers
     local_results = {
         "test": np.zeros((len(dataset_names), args.runs)),

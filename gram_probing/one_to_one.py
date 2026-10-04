@@ -5,6 +5,7 @@ import numpy as np
 import xarray as xr
 import pandas as pd
 from glob import glob
+from tqdm import tqdm
 from scipy.stats import ttest_ind
 from src.sampling import generic_sample
 from src.utils import Config
@@ -49,7 +50,7 @@ global_results = {
     "null_diff": np.zeros((len(dataset_names), len(dataset_names))),
 }
 
-for f, fit_dataset_name in enumerate(dataset_names):
+for f, fit_dataset_name in enumerate(tqdm(dataset_names)):
     # containers
     local_results = {
         "test": np.zeros((len(dataset_names), args.runs)),
