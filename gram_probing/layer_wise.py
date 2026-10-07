@@ -54,9 +54,9 @@ for d, dataset_name in tqdm(enumerate(dataset_names)):
     reps = np.moveaxis(np.array(reps), 0, 1)  # shape: (n_sents, n_layers, hidden_size)
     reps = torch.Tensor(reps).to(c.device)
     # get gram
-    gram = torch.Tensor(pd.read_csv(f"stim/{dataset_name}.csv").gram.tolist()).to(
-        c.device
-    )
+    gram = pd.read_csv(f"stim/{dataset_name}.csv").gram.tolist()
+    gram = [1 if g == "good" else 0 for g in gram]
+    gram = torch.Tensor(gram).to(c.device)
     # container for local results
     results_local = {
         "test": np.zeros((n_layers, args.runs)),
@@ -73,8 +73,8 @@ for d, dataset_name in tqdm(enumerate(dataset_names)):
             Y_fit = Y_fit[torch.randperm(len(Y_fit))]  # shuffle labels for null
             mm_null.fit(X_fit[:, l, :], Y_fit)
             # eval
-            results_local["test"][l, r] = mm_test(X_eval[:, l, :], Y_eval)
-            results_local["null"][l, r] = mm_null(X_eval[:, l, :], Y_eval)
+            results_local["test"][l, r] = mm_test.score(X_eval[:, l, :], Y_eval)
+            results_local["null"][l, r] = mm_null.score(X_eval[:, l, :], Y_eval)
     # summarize results
     results["accuracy"][d, :] = results_local["test"].mean(axis=1)
     results["sd"][d, :] = results_local["test"].std(axis=1)

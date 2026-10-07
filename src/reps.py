@@ -135,7 +135,7 @@ def final_on_layers(
         enc = tokenizer(batch_sents, padding=True, truncation=True, return_tensors="pt")
         enc = {k: v.to(device) for k, v in enc.items()}
         # get model outputs
-        outputs = [s.detach().cpu().numpy() for s in model(**enc).hidden_states]  # list of (B, max(T), H)
+        outputs = [s.detach().cpu().float().numpy() for s in model(**enc).hidden_states]  # list of (B, max(T), H)
         # select the per-example final token embeddings using numpy advanced indexing
         batch_range = np.arange(len(batch_sents), dtype=np.int64)
         for l in range(len(model_all_layers(model))):
