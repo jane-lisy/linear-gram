@@ -65,13 +65,13 @@ for d, dataset_name in tqdm(enumerate(dataset_names)):
     # iterate over runs, batch layers
     for r in range(args.runs):
         X_fit, X_eval, Y_fit, Y_eval = generic_sample(reps, gram)
+        Y_fit_null = Y_fit[torch.randperm(len(Y_fit))]  # shuffle labels for null
         for l in range(n_layers):
             # fit test/null probes per layer
             mm_test = MMProbe(device=c.device)
             mm_test.fit(X_fit[:, l, :], Y_fit)
             mm_null = MMProbe(device=c.device)
-            Y_fit = Y_fit[torch.randperm(len(Y_fit))]  # shuffle labels for null
-            mm_null.fit(X_fit[:, l, :], Y_fit)
+            mm_null.fit(X_fit[:, l, :], Y_fit_null)
             # eval
             results_local["test"][l, r] = mm_test.score(X_eval[:, l, :], Y_eval)
             results_local["null"][l, r] = mm_null.score(X_eval[:, l, :], Y_eval)
