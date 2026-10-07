@@ -5,8 +5,9 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from tqdm import tqdm
-from itertools import product
 from scipy.stats import ttest_ind
+from src.tokenization import sent_info
+from src.reps import final_on_layers
 from src.sampling import generic_sample
 from src.utils import Config, blimp
 from src.models import load_model
