@@ -147,7 +147,7 @@ def model_info(lang="en", name=None, id=None):
 
 
 def correction(ds, alpha: float = 0.05, improvement: float = None):
-    p_values = ds["p_value"].values.flatten()
+    p_values = ds["pval"].values.flatten()
     sorted_indices = p_values.argsort()
     m = len(p_values)
     significant = np.zeros(m, dtype=bool)  # container for significance
@@ -156,7 +156,7 @@ def correction(ds, alpha: float = 0.05, improvement: float = None):
         if p_values[index] < threshold:
             significant[index] = True
     # reshape back to original
-    significant = significant.reshape(ds["p_value"].shape)
+    significant = significant.reshape(ds["pval"].shape)
     if improvement != None:
         null_diff = ds["null_diff"].values > improvement
         return significant & null_diff  # measure of success
