@@ -9,7 +9,7 @@ model.info %>%
 
 # region ordering/labels
 region.levels <- c(2, 1, 0)
-region.labels <- c("Pre-critical", "Critical", "Final")
+region.labels <- c("Pre-crit", "Critical", "Final")
 
 # general phenomenon ordering
 pheno.info <- read.csv("manual/phenomenon.csv")
