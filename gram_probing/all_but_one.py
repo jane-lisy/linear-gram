@@ -32,10 +32,10 @@ map_pheno = {k: [d for d in v if d in dataset_names] for k, v in map_pheno.items
 
 # container for probing results
 global_results = {
-    "accuracy": np.zeros((len(dataset_names), 3)),
-    "sd": np.zeros((len(dataset_names), 3)),
-    "pval": np.zeros((len(dataset_names), 3)),
-    "null_diff": np.zeros((len(dataset_names), 3)),
+    "accuracy": np.zeros(len(dataset_names)),
+    "sd": np.zeros(len(dataset_names)),
+    "pval": np.zeros(len(dataset_names)),
+    "null_diff": np.zeros(len(dataset_names)),
 }
 
 reps = dict()
