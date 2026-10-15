@@ -39,15 +39,15 @@ global_results = {
 
 for region in range(3):
     # load reps
-    sent_dat = pd.read_csv(f"token_info/{c.model_name}/{d}.csv")
     reps = dict()
     for d in dataset_names:
+        sent_dat = pd.read_csv(f"token_info/{c.model_name}/{d}.csv")
         reps[d] = dict()
         X_reps = np.load(f"sent_reps/{c.model_name}/{d}.npy")[:, region, :]
         X_reps = torch.Tensor(X_reps).to(c.device)
         reps[d]["X"] = center_reps(X_reps, sent_dat, position=region)
         del X_reps
-        reps[d]["Y"] = sent_dat.gram.tolist()
+        reps[d]["Y"] = pd.read_csv(f"stim/{d}.csv").gram.tolist()
         reps[d]["Y"] = torch.Tensor([1 if t == "good" else 0 for t in reps[d]["Y"]]).to(
             c.device
         )
