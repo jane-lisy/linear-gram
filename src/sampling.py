@@ -83,6 +83,65 @@ def leave_out_simple(
     return X, Y
 
 
+def get_num_samples(reps, dataset_name, min, max):
+    if dataset_name not in reps.keys():
+        return 0
+    V = reps[dataset_name]["P"]
+    num_samples = torch.sum((V >= min) & (V <= max)).item()
+    return num_samples
+
+
+def get_sample_pool(reps, dataset_names, min, max):
+    sample_pool = []
+    for i, d in enumerate(dataset_names):
+        num_samples = get_num_samples(reps, d, min, max)
+        sample_pool.extend([i] * num_samples)
+    return sample_pool
+
+
+def get_dataset_names_sampled(reps, dataset_names, min_q, max_q, num_samples):
+    sample_pool = get_sample_pool(reps, dataset_names, min_q, max_q)
+    dataset_id_sampled = np.random.choice(sample_pool, size=num_samples, replace=False)
+    dataset_names_sampled = {
+        d: list(dataset_id_sampled).count(i) for i, d in enumerate(dataset_names)
+    }
+    return dataset_names_sampled
+
+
+def leave_out_simple_filter(
+    reps: Dict[str, Tuple[torch.Tensor, torch.Tensor]],
+    banned_datasets: list[str] | str,
+    dataset_pool: list[str],
+    gram_range: Tuple[float, float],
+    ungram_range: Tuple[float, float],
+    num_samples=1600,
+):
+    if isinstance(banned_datasets, str):
+        banned_datasets = [banned_datasets]
+    sample_dataset_names = [d for d in dataset_pool if d not in banned_datasets]
+    num_sample_group = int(num_samples / 2)
+    X_list = []
+    Y_list = []
+    for l in [0, 1]:
+        min_q, max_q = gram_range if l == 1 else ungram_range
+        d_names_sampled = get_dataset_names_sampled(
+            reps, sample_dataset_names, min_q, max_q, num_sample_group
+        )
+        for d in d_names_sampled.keys():
+            n_samples_d = d_names_sampled[d]
+            ok_idx = torch.where(
+                (reps[d]["Y"] == l) & (reps[d]["P"] >= min_q) & (reps[d]["P"] <= max_q)
+            )
+            sample_idx = np.random.choice(
+                ok_idx[0].cpu().numpy(), size=n_samples_d, replace=False
+            )
+            X_list.append(reps[d]["X"][sample_idx])
+            Y_list.append(reps[d]["Y"][sample_idx])
+    X = torch.cat(X_list, dim=0)
+    Y = torch.cat(Y_list, dim=0)
+    return X, Y
+
+
 def get_threshold(reps, dim, min_q=0.0, max_q=1.0):
     V = torch.cat([reps[d][dim] for d in reps.keys()], dim=0)
     sorted_V, _ = torch.sort(V)

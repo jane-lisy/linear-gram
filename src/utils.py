@@ -74,7 +74,7 @@ def mapper(x, name_to_num=True):
 
 def region_datasets(region: int = 0):
     if region == 0:
-        return get_datasets("gram")
+        return get_datasets("blamp")
     if region in [1, 2]:
         return get_datasets("blimp")
 
