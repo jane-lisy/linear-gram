@@ -19,7 +19,8 @@ parser.add_argument(
     "-r", "--runs", type=int, default=5, help="number of runs, per test/null cond"
 )
 args = parser.parse_args()
-c = Config()
+c = Config(scc_id=args.scc_id)
+
 
 # set up conditions
 conds = ["counter", "favour"]
@@ -61,7 +62,7 @@ for region in [0, 1]:
         reps[d]["Y"] = torch.Tensor([1 if t == "good" else 0 for t in reps[d]["Y"]]).to(
             c.device
         )
-        reps[d]["P"] = sent_dat.model_p.tolist()
+        reps[d]["P"] = torch.Tensor(sent_dat.model_p.tolist()).to(c.device)
     # get relevant quantiles for filtering reps
     q20, q80 = get_threshold(reps, "P", min_q=0.2, max_q=0.8)
     q0, q100 = get_threshold(reps, "P", min_q=0.0, max_q=1.0)
@@ -72,16 +73,16 @@ for region in [0, 1]:
         # containers
         probes = {"test": [], "null": []}
         local_results = {
-            "test": np.zeros((len(pheno_datasets), 2, args.runs)),
-            "null": np.zeros((len(pheno_datasets), 2, args.runs)),
+            "test": np.zeros((len(pheno_datasets), args.runs)),
+            "null": np.zeros((len(pheno_datasets), args.runs)),
         }
         # set grama and ungram range depending on condition
         if condition == "counter":
             gram_range = (q0, q20)
             ungram_range = (q80, q100)
         else:
-            gram_min_q, gram_max_q = q80, q100
-            ungram_min_q, ungram_max_q = q0, q20
+            gram_range = (q80, q100)
+            ungram_range = (q0, q20)
         # for each pheno, sample from all other datasets and fit probe
         for run in range(args.runs):
             X_fit, Y_fit = leave_out_simple_filter(
@@ -102,22 +103,23 @@ for region in [0, 1]:
             probes["null"].append(mm_null)
         for d_id, d in enumerate(pheno_datasets):
             X_test, Y_test = reps[d]["X"], reps[d]["Y"]
-            local_results["test"][d_id, c_id, :] = score_probes_batch(
+            local_results["test"][d_id, :] = score_probes_batch(
                 probes["test"], X_test, Y_test
             )
-            local_results["null"][d_id, c_id, :] = score_probes_batch(
+            local_results["null"][d_id, :] = score_probes_batch(
                 probes["null"], X_test, Y_test
             )
         # summarize results
         g_ids = [dataset_names.index(d) for d in pheno_datasets]
-        global_results["accuracy"][g_ids, c_id] = local_results["test"].mean()
-        global_results["sd"][g_ids, c_id] = local_results["test"].std()
+        global_results["accuracy"][g_ids, c_id] = local_results["test"].mean(axis=1)
+        global_results["sd"][g_ids, c_id] = local_results["test"].std(axis=1)
         global_results["null_diff"][g_ids, c_id] = (
             local_results["test"] - local_results["null"]
-        ).mean()
+        ).mean(axis=1)
         global_results["pval"][g_ids, c_id] = ttest_ind(
-            local_results["test"].flatten(),
-            local_results["null"].flatten(),
+            local_results["test"],
+            local_results["null"],
+            axis=1,
             equal_var=False,
             alternative="greater",
         ).pvalue

@@ -86,14 +86,15 @@ for region in range(3):
             )
         # summarize results
         g_ids = [dataset_names.index(d) for d in pheno_datasets]
-        global_results["accuracy"][g_ids, region] = local_results["test"].mean()
-        global_results["sd"][g_ids, region] = local_results["test"].std()
+        global_results["accuracy"][g_ids, region] = local_results["test"].mean(axis=1)
+        global_results["sd"][g_ids, region] = local_results["test"].std(axis=1)
         global_results["null_diff"][g_ids, region] = (
             local_results["test"] - local_results["null"]
-        ).mean()
+        ).mean(axis=1)
         global_results["pval"][g_ids, region] = ttest_ind(
-            local_results["test"].flatten(),
-            local_results["null"].flatten(),
+            local_results["test"],
+            local_results["null"],
+            axis = 1,
             equal_var=False,
             alternative="greater",
         ).pvalue

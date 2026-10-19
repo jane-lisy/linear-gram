@@ -83,27 +83,28 @@ def leave_out_simple(
     return X, Y
 
 
-def get_num_samples(reps, dataset_name, min, max):
+def get_num_samples(reps, dataset_name, label, min, max):
     if dataset_name not in reps.keys():
         return 0
     V = reps[dataset_name]["P"]
-    num_samples = torch.sum((V >= min) & (V <= max)).item()
+    Y = reps[dataset_name]["Y"]
+    num_samples = torch.sum((Y == label) & (V >= min) & (V <= max)).item()
     return num_samples
 
 
-def get_sample_pool(reps, dataset_names, min, max):
+def get_sample_pool(reps, dataset_names, label, min, max):
     sample_pool = []
     for i, d in enumerate(dataset_names):
-        num_samples = get_num_samples(reps, d, min, max)
+        num_samples = get_num_samples(reps, d, label, min, max)
         sample_pool.extend([i] * num_samples)
     return sample_pool
 
 
-def get_dataset_names_sampled(reps, dataset_names, min_q, max_q, num_samples):
-    sample_pool = get_sample_pool(reps, dataset_names, min_q, max_q)
-    dataset_id_sampled = np.random.choice(sample_pool, size=num_samples, replace=False)
+def get_dataset_names_sampled(reps, dataset_names, label, min_q, max_q, num_samples):
+    sample_pool = get_sample_pool(reps, dataset_names, label, min_q, max_q)
+    dataset_id_sampled = list(np.random.choice(sample_pool, size=num_samples, replace=False))
     dataset_names_sampled = {
-        d: list(dataset_id_sampled).count(i) for i, d in enumerate(dataset_names)
+        d: dataset_id_sampled.count(i) for i, d in enumerate(dataset_names)
     }
     return dataset_names_sampled
 
@@ -125,15 +126,16 @@ def leave_out_simple_filter(
     for l in [0, 1]:
         min_q, max_q = gram_range if l == 1 else ungram_range
         d_names_sampled = get_dataset_names_sampled(
-            reps, sample_dataset_names, min_q, max_q, num_sample_group
+            reps, sample_dataset_names, l, min_q, max_q, num_sample_group
         )
         for d in d_names_sampled.keys():
             n_samples_d = d_names_sampled[d]
+            if n_samples_d == 0:
+                continue
             ok_idx = torch.where(
                 (reps[d]["Y"] == l) & (reps[d]["P"] >= min_q) & (reps[d]["P"] <= max_q)
-            )
-            sample_idx = np.random.choice(
-                ok_idx[0].cpu().numpy(), size=n_samples_d, replace=False
+            )[0].cpu().numpy()
+            sample_idx = np.random.choice(ok_idx, size=n_samples_d, replace=False
             )
             X_list.append(reps[d]["X"][sample_idx])
             Y_list.append(reps[d]["Y"][sample_idx])
