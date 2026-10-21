@@ -80,7 +80,7 @@ for d_id, d in enumerate(dataset_names):
     X_reps = torch.Tensor(X_reps).to(c.device)
     reps[d]["X"] = X_reps - torch.mean(X_reps, dim=0, keepdim=True)  # center reps
     del X_reps
-    reps[d]["Y"] = pd.read_csv(f"stim/{d}.csv").gram.tolist()
+    reps[d]["Y"] = pd.read_csv(f"stimx/{d}.csv").gram.tolist()
     reps[d]["Y"] = torch.Tensor([1 if t == "good" else 0 for t in reps[d]["Y"]]).to(
         c.device
     )
@@ -98,14 +98,14 @@ for d_id, d in enumerate(dataset_names):
 benchmark_names = get_x_benchmarks()
 for benchmark in benchmark_names:
     b_info = pd.read_csv(f"stimx/meta/{benchmark}.csv")
-    dataset_names = b_info.dataset_name.tolist()
+    dataset_names_b = b_info.dataset_name.tolist()
     if "phenomenon" in b_info.columns:
         map_pheno = {
             p: b_info[b_info.phenomenon == p].dataset_name.tolist()
             for p in b_info.phenomenon.unique()
         }
     else:
-        map_pheno = {d: [d] for d in dataset_names}
+        map_pheno = {d: [d] for d in dataset_names_b}
 
     for pheno, pheno_datasets in tqdm(map_pheno.items()):
         # containers
@@ -119,7 +119,7 @@ for benchmark in benchmark_names:
             X_fit, Y_fit = leave_out_simple(
                 reps,
                 banned_datasets=pheno_datasets,
-                dataset_pool=dataset_names,
+                dataset_pool=dataset_names_b,
                 no_mp=True,
             )
             # fit test and null probes, append
@@ -158,24 +158,25 @@ for benchmark in benchmark_names:
 global_results = xr.Dataset(
     data_vars={
         "accuracy": (
-            ["eval_dataset"],
+            ["eval_dataset", "condition"],
             global_results["accuracy"],
         ),
         "sd": (
-            ["eval_dataset"],
+            ["eval_dataset", "condition"],
             global_results["sd"],
         ),
         "null_diff": (
-            ["eval_dataset"],
+            ["eval_dataset", "condition"],
             global_results["null_diff"],
         ),
         "pval": (
-            ["eval_dataset"],
+            ["eval_dataset", "condition"],
             global_results["pval"],
         ),
     },
     coords={
         "eval_dataset": dataset_names,
+        "condition": ["eng-cross", "within"]
     },
 )
 os.makedirs(f"results/{c.model_name}/", exist_ok=True)
