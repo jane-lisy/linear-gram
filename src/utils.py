@@ -61,6 +61,10 @@ def get_datasets(subset="en"):
         return nongram()
     elif subset == "jabberwocky":
         return ["jabberwocky"]
+    elif os.path.exists(f"stim/meta/{subset}.csv"):
+        return pd.read_csv(f"stim/meta/{subset}.csv").dataset_name.tolist()
+    elif os.path.exists(f"stimx/meta/{subset}.csv"):
+        return pd.read_csv(f"stimx/meta/{subset}.csv").dataset_name.tolist()
     else:
         raise ValueError(f"Unknown subset: {subset}")
 
@@ -111,6 +115,12 @@ def all_datasets(lang="en"):
         filenames = glob("stimx/*.csv")
     dataset_names = [os.path.basename(f).replace(".csv", "") for f in filenames]
     return dataset_names
+
+
+def get_x_benchmarks():
+    bnames = glob("stimx/meta/*.csv")
+    bnames = [os.path.basename(f).replace(".csv", "") for f in bnames]
+    return bnames
 
 
 def model_dictionary(lang="en"):

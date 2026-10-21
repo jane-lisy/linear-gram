@@ -55,7 +55,7 @@ dat_many = (
     .agg(accuracy=("accuracy", "mean"), success=("success", "mean"))
     .reset_index()
 )
-dat_many["probe"] = "Many-to-one"
+dat_many["probe"] = "All-but-one"
 
 dat = pd.concat([dat, dat_many], axis=0, ignore_index=True)
 dat.to_csv("summary/detectability.csv", index=False)
