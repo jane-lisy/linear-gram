@@ -9,7 +9,7 @@ from src.reps import final_on_final, regional_on_final
 
 # parse arguments, config
 parser = argparse.ArgumentParser()
-parser.add_argument("-l", "--lang", type=str, default="en", choices=["en", "x"])
+parser.add_argument("-l", "--lang", type=str, default="en", choices=["en", "x", "j"])
 parser.add_argument("-b", "--batch_size", type=int, default=25)
 parser.add_argument("-s", "--scc_id", type=int, default=None)
 

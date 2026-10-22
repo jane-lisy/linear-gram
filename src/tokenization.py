@@ -14,6 +14,8 @@ def sent_info(model_name, dataset_name, lang="en"):
     dat = pd.read_csv(f"token_info/{model_name}/{dataset_name}.csv")
     if lang == "x":
         sents = pd.read_csv(f"stimx/{dataset_name}.csv")
+    elif lang == "j":
+        sents = pd.read_csv(f"stimj/{dataset_name}.csv")
     else:
         sents = pd.read_csv(f"stim/{dataset_name}.csv")
     if "sentence" in sents.columns:

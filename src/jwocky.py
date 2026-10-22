@@ -125,7 +125,9 @@ def generate_lemma(old_lemma, lemma_bank=dict()):
     C2 = random.choice(C_clusters[1])
     V2 = random.choice(V_list)
     C3 = random.choice(final_C[1] + final_C[2] + final_C[3])
-    return C1 + V1 + C2 + V2 + C3, lemma_bank
+    new_lemma = C1 + V1 + C2 + V2 + C3
+    lemma_bank[old_lemma] = new_lemma
+    return new_lemma, lemma_bank
 
 
 def match_shape(word, template):
@@ -189,5 +191,6 @@ def clean_punct(sentence):
 def generate_jabberwocky(sentence, lemma_bank=dict()):
     tokens = retrieve_sent(sentence, get_nlp())
     new_sentence, lemma_bank = replace_content_words(tokens, lemma_bank)
-    new_sentence = clean_punct(new_sentence)
+    if new_sentence is None or new_sentence == "":
+        print(sentence)
     return new_sentence, lemma_bank

@@ -15,5 +15,6 @@ src.egg-info/
 
 stim/*.csv
 stimx/*.csv
+stimj/*.csv
 
 manual/hf.token
