@@ -28,19 +28,18 @@ C_clusters = {
         "sw",
     ],
     3: ["str", "spl", "spr", "scr", "shr", "squ", "thr"],
-    4: ["strl", "strm", "strn", "strp", "strs"],
 }
 V_clusters = {
     1: V_list,
     2: [
-        "ai",
-        "au",
-        "ea",
+        # "ai",
+        #        "au",
+        #        "ea",
         "ee",
-        "ei",
-        "eu",
-        "ia",
-        "ie",
+        #        "ei",
+        #        "eu",
+        #        "ia",
+        #        "ie",
         "io",
         "oa",
         "oe",
@@ -51,7 +50,7 @@ V_clusters = {
     3: ["eau", "iou"],
 }
 final_C = {
-    1: C_list,
+    1: ["b", "d", "g", "p", "t", "k"],
     2: ["ck", "nd", "ng", "nt", "rd", "rk", "rm"],
     3: ["nch", "rth", "rsh", "rsk", "rsm", "rmp"],
 }
@@ -103,8 +102,7 @@ def map_cluster(cluster, final=False):
     else:
         return random.choice(V_clusters[len(cluster)])
 
-
-def generate_lemma(old_lemma, lemma_bank=dict()):
+    # def generate_lemma(old_lemma, lemma_bank=dict()):
     # generate a new lemma with:
     # 1. the same length as the old one
     # 2. matches the C/V pattern
@@ -116,6 +114,18 @@ def generate_lemma(old_lemma, lemma_bank=dict()):
     new_lemma = "".join(new_segments)
     lemma_bank[old_lemma] = new_lemma
     return new_lemma, lemma_bank
+
+
+def generate_lemma(old_lemma, lemma_bank=dict()):
+    if old_lemma in lemma_bank:
+        return lemma_bank[old_lemma], lemma_bank
+    # make C(CC)VCVC(C) pattern
+    C1 = random.choice(C_clusters[1] + C_clusters[2] + C_clusters[3])
+    V1 = random.choice(V_list)
+    C2 = random.choice(C_clusters[1])
+    V2 = random.choice(V_list)
+    C3 = random.choice(final_C[1] + final_C[2] + final_C[3])
+    return C1 + V1 + C2 + V2 + C3, lemma_bank
 
 
 def match_shape(word, template):
