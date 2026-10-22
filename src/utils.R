@@ -25,8 +25,8 @@ pheno.colours <- c(pheno.base.colours, "#2D1650FF", "#613D96FF", "#9F85C7FF")
 names(pheno.colours) <- pheno.labels # pheno.levels
 
 # BLiMP-related constants
-read.csv("stim/meta/blimp_info.csv") %>%
-  filter(pfx != "none") -> blimp.info
+read.csv("stim/meta/blimp_info.csv") -> blimp.info #%>%
+  #filter(pfx != "none") -> blimp.info
 blimp.info %>%
   # arrange by phenomenon (pheno.levels) then dataset (alphabetically)
   arrange(factor(phenomenon, levels = pheno.levels),
