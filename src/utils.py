@@ -49,6 +49,8 @@ def get_datasets(subset="en"):
         return all_datasets(lang="en")
     elif subset == "x":
         return all_datasets(lang="x")
+    elif subset == "j":
+        return all_datasets(lang="j")
     elif subset == "blimp":
         return blimp()
     elif subset == "scamp":
@@ -113,6 +115,8 @@ def all_datasets(lang="en"):
     filenames = glob("stim/*.csv")
     if lang == "x":
         filenames = glob("stimx/*.csv")
+    if lang == "j":
+        filenames = glob("stimj/*.csv")
     dataset_names = [os.path.basename(f).replace(".csv", "") for f in filenames]
     return dataset_names
 

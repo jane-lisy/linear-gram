@@ -11,7 +11,11 @@ def crit_ids(enc, sent_id, prefix, word):
 
 
 def sent_info(model_name, dataset_name, lang="en"):
-    dat = pd.read_csv(f"token_info/{model_name}/{dataset_name}.csv")
+    if lang.startswith("j"):
+        base_dataset_name = dataset_name.strip("j_")
+        dat = pd.read_csv(f"token_info/{model_name}/{base_dataset_name}.csv")
+    else:
+        dat = pd.read_csv(f"token_info/{model_name}/{dataset_name}.csv")
     if lang == "x":
         sents = pd.read_csv(f"stimx/{dataset_name}.csv")
     elif lang == "j":
