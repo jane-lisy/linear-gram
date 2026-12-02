@@ -7,6 +7,7 @@ cond.labels <- c("O → O", "J → O")
 model.colours <- c("#EC8FA3FF", "#FCBA65FF", "#FAECCFFF", "#8D7F99FF", "#8C9D57FF")
 
 read.csv("summary/dataset_jwocky.csv") %>%
+  filter(eval_cond == "o") %>%
   mutate(condition = ifelse(fit_cond == "o", "oo", "jo")) %>%
   select(-fit_cond, -eval_cond, -success) %>%
   pivot_wider(names_from = c("condition"), values_from = c("accuracy")) %>%
@@ -50,7 +51,7 @@ ggsave("figs/jwocky_detectability.pdf", p, width = 4, height = 3)
 
 
 read.csv("summary/dataset_jwocky.csv") %>%
-  filter(model == "Llama-3.1-8B") %>%
+  filter(model == "OLMo-2-1124-7B") %>%
   mutate(condition = ifelse(fit_cond == "o", "oo", "jo")) %>%
   select(-fit_cond, -eval_cond, -success) %>%
   mutate(fit_dataset = factor(fit_dataset, levels = blimp.dataset.levels),
